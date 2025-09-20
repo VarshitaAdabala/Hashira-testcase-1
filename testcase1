@@ -1,0 +1,39 @@
+import java.math.BigInteger;
+
+public class ShamirSecretSolver {
+
+    public static BigInteger decodeValue(String value, int base) {
+        return new BigInteger(value, base);
+    }
+
+    public static BigInteger calcConstantTerm(int[] xs, BigInteger[] ys, int k) {
+        BigInteger result = BigInteger.ZERO;
+        for (int j = 0; j < k; ++j) {
+            BigInteger numerator = BigInteger.ONE;
+            BigInteger denominator = BigInteger.ONE;
+            for (int m = 0; m < k; ++m) {
+                if (m != j) {
+                    numerator = numerator.multiply(BigInteger.valueOf(-xs[m]));
+                    denominator = denominator.multiply(BigInteger.valueOf(xs[j] - xs[m]));
+                }
+            }
+            BigInteger c_j = ys[j].multiply(numerator).divide(denominator);
+            result = result.add(c_j);
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        // Example with the first testcase (manually decoded)
+        int k = 3;
+        int[] xs = {1, 2, 3};
+        BigInteger[] ys = {
+            decodeValue("4", 10),   // x=1, base10 -> 4
+            decodeValue("111", 2),  // x=2, base2  -> 7
+            decodeValue("12", 10)   // x=3, base10 -> 12
+        };
+
+        BigInteger secret = calcConstantTerm(xs, ys, k);
+        System.out.println("Secret c = " + secret);
+    }
+}
