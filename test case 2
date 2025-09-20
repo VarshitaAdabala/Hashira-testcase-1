@@ -1,0 +1,54 @@
+import java.math.BigInteger;
+
+public class ShamirSecretSolver {
+
+    // Decode string "value" in given base into BigInteger
+    public static BigInteger decodeValue(String value, int base) {
+        return new BigInteger(value, base);
+    }
+
+    // Lagrange interpolation to get constant term f(0)
+    public static BigInteger calcConstantTerm(int[] xs, BigInteger[] ys, int k) {
+        BigInteger result = BigInteger.ZERO;
+
+        for (int j = 0; j < k; ++j) {
+            BigInteger numerator = BigInteger.ONE;
+            BigInteger denominator = BigInteger.ONE;
+
+            for (int m = 0; m < k; ++m) {
+                if (m != j) {
+                    numerator = numerator.multiply(BigInteger.valueOf(-xs[m]));
+                    denominator = denominator.multiply(BigInteger.valueOf(xs[j] - xs[m]));
+                }
+            }
+            // yj * (numerator/denominator)
+            BigInteger term = ys[j].multiply(numerator).divide(denominator);
+            result = result.add(term);
+        }
+
+        // ensure positive
+        if (result.signum() < 0) {
+            result = result.negate();
+        }
+
+        return result;
+    }
+
+    public static void main(String[] args) {
+        int k = 7;
+
+        int[] xs = new int[k];
+        BigInteger[] ys = new BigInteger[k];
+
+        xs[0] = 1; ys[0] = decodeValue("13444211440455345511", 6);
+        xs[1] = 2; ys[1] = decodeValue("aed7015a346d635", 15);
+        xs[2] = 3; ys[2] = decodeValue("6aeeb69631c227c", 15);
+        xs[3] = 4; ys[3] = decodeValue("e1b5e05623d881f", 16);
+        xs[4] = 5; ys[4] = decodeValue("316034514573652620673", 8);
+        xs[5] = 6; ys[5] = decodeValue("2122212201122002221120200210011020220200", 3);
+        xs[6] = 7; ys[6] = decodeValue("20120221122211000100210021102001201112121", 3);
+
+        BigInteger secret = calcConstantTerm(xs, ys, k);
+        System.out.println("Secret c = " + secret);
+    }
+}
